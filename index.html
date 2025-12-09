@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Akademik v1.0</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: { darkblue: '#020617', primary: '#3b82f6', secondary: '#06b6d4' },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-20px)' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        body { font-family: 'Outfit', sans-serif; transition: background-color 0.5s ease, color 0.5s ease; }
+        
+        /* THEME BACKGROUNDS */
+        .theme-bg-dark {
+            background-color: #020617;
+            background-image: radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), radial-gradient(at 50% 100%, hsla(225,39%,30%,0.4) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(339,49%,30%,0.3) 0, transparent 50%);
+        }
+        .theme-bg-light {
+            background-color: #f8fafc;
+            background-image: radial-gradient(at 0% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%), radial-gradient(at 100% 100%, hsla(230, 100%, 97%, 1) 0, transparent 50%);
+        }
+
+        /* GLASSMORPHISM */
+        .glass {
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        html.dark .glass { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); color: #f8fafc; }
+        html:not(.dark) .glass { background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(203, 213, 225, 0.6); color: #1e293b; }
+
+        /* INPUTS */
+        .input-modern { transition: all 0.3s ease; }
+        html.dark .input-modern { background: rgba(2, 6, 23, 0.8); border: 1px solid rgba(255,255,255,0.1); color: white; }
+        html:not(.dark) .input-modern { background: white; border: 1px solid #cbd5e1; color: #0f172a; }
+        .input-modern:focus { border-color: #06b6d4; box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.1); outline: none; }
+        
+        /* UTILS */
+        .hover-scale { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); cursor: pointer; }
+        .hover-scale:hover { transform: scale(1.05); }
+        .hover-scale:active { transform: scale(0.95); }
+        .grad-text { background: linear-gradient(135deg, #22d3ee, #818cf8); -webkit-background-clip: text; color: transparent; }
+        .hidden { display: none !important; }
+        
+        /* DIALOG FIX */
+        dialog { z-index: 9999 !important; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0; }
+        dialog::backdrop { background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 9998 !important; }
+    </style>
+</head>
+<body class="theme-bg-dark text-slate-200 overflow-x-hidden transition-colors duration-500">
+
+    <div id="toast" class="fixed top-6 left-6 z-[10000] glass px-6 py-4 rounded-2xl border-l-4 border-cyan-500 shadow-2xl flex items-center gap-3 hidden transform transition-all duration-300 translate-y-[-100px]">
+        <i id="toast-icon" class="fa-solid fa-circle-info text-cyan-500"></i>
+        <span id="toast-msg" class="font-bold text-cyan-500">Notification</span>
+    </div>
+
+    <section id="landing-page" class="h-screen w-full flex flex-col justify-center items-center relative z-50">
+        <div class="absolute w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[120px] top-0 left-0 animate-pulse-slow"></div>
+        <div class="absolute w-[500px] h-[500px] bg-purple-500/10 rounded-full blur-[120px] bottom-0 right-0 animate-pulse-slow"></div>
+
+        <div class="glass p-1 rounded-3xl mb-8 intro-el opacity-0 transform translate-y-10">
+            <div class="bg-gradient-to-r from-cyan-500 to-blue-600 rounded-2xl p-4">
+                <i class="fa-solid fa-cube text-4xl text-white animate-float"></i>
+            </div>
+        </div>
+
+        <div class="text-5xl md:text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 mb-4 opacity-0 intro-el transform translate-y-10 text-center">PORTAL AKADEMIK</div>
+        <div class="text-lg md:text-xl font-mono text-cyan-400 opacity-0 intro-el tracking-[0.3em] uppercase text-center">Data Structure & Algorithm</div>
+        
+        <div class="mt-16 w-64 h-1 bg-slate-800 rounded-full overflow-hidden intro-el opacity-0">
+            <div class="h-full bg-cyan-500 animate-[loading_2s_ease-in-out_infinite] w-1/3 rounded-full"></div>
+        </div>
+        <style>@keyframes loading { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }</style>
+    </section>
+
+    <section id="auth-page" class="min-h-screen w-full flex items-center justify-center p-4 hidden relative z-40">
+        <button onclick="toggleTheme()" class="fixed top-6 right-6 w-12 h-12 rounded-full glass flex items-center justify-center hover-scale z-50 group">
+            <i class="fa-solid fa-sun block dark:hidden text-yellow-500 text-xl group-hover:rotate-180 transition-transform"></i>
+            <i class="fa-solid fa-moon hidden dark:block text-blue-300 text-xl group-hover:-rotate-12 transition-transform"></i>
+        </button>
+
+        <div class="glass w-full max-w-md p-10 rounded-[30px] shadow-2xl relative overflow-hidden group">
+            <div class="absolute inset-0 bg-gradient-to-tr from-cyan-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition duration-700 pointer-events-none"></div>
+
+            <div class="text-center mb-8 relative z-10">
+                <div class="inline-flex p-4 rounded-3xl bg-gradient-to-br from-slate-800 to-black border border-slate-700 mb-6 shadow-xl">
+                    <i class="fa-solid fa-cube text-4xl text-cyan-400"></i>
+                </div>
+                <h1 class="text-3xl font-extrabold mb-2 dark:text-white text-slate-900">Selamat Datang</h1>
+                <p class="text-sm dark:text-slate-400 text-slate-500">Portal Data Mahasiswa v1.0</p>
+            </div>
+
+            <form id="login-form" class="space-y-5" onsubmit="handleLogin(event)">
+                <div class="hover-scale"><input type="text" id="login-user" placeholder="Username (admin)" required class="input-modern w-full p-4 rounded-2xl font-semibold"></div>
+                <div class="relative hover-scale">
+                    <input type="password" id="login-pass" placeholder="Password (admin123)" required class="input-modern w-full p-4 rounded-2xl pr-12 font-semibold">
+                    <button type="button" onclick="togglePass('login-pass', this)" class="absolute right-4 top-4 text-slate-400 hover:text-cyan-500 transition p-1"><i class="fa-regular fa-eye text-lg"></i></button>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 text-white font-bold py-4 rounded-2xl shadow-lg hover-scale tracking-wide">MASUK</button>
+                <div class="text-center mt-4"><a href="#" onclick="toggleAuthView('register')" class="text-xs text-cyan-500 font-bold hover:underline">Buat Akun Baru</a></div>
+            </form>
+
+            <form id="register-form" class="space-y-5 hidden" onsubmit="handleRegister(event)">
+                <h2 class="text-center font-bold text-xl dark:text-white">Registrasi</h2>
+                <input type="text" id="reg-user" placeholder="Buat Username" required class="input-modern w-full p-4 rounded-2xl">
+                <input type="password" id="reg-pass" placeholder="Buat Password" required class="input-modern w-full p-4 rounded-2xl">
+                <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 rounded-2xl hover-scale">DAFTAR</button>
+                <div class="text-center mt-4"><a href="#" onclick="toggleAuthView('login')" class="text-xs text-slate-400 hover:text-white">Kembali ke Login</a></div>
+            </form>
+        </div>
+    </section>
+
+    <section id="dashboard-page" class="min-h-screen w-full pb-32 hidden relative z-30">
+        
+        <div id="welcome-overlay" class="fixed inset-0 z-[99999] bg-black/90 backdrop-blur-3xl flex justify-center items-center hidden">
+            <div class="text-center relative">
+                <div class="absolute inset-0 bg-cyan-500/20 blur-[100px] rounded-full animate-pulse-slow"></div>
+                <div class="text-2xl text-slate-400 mb-4 welcome-el opacity-0 transform translate-y-8 font-light tracking-widest uppercase">Selamat Datang</div>
+                <div id="welcome-username" class="text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 welcome-el opacity-0 transform translate-y-8 capitalize">User</div>
+            </div>
+        </div>
+
+        <dialog id="editModal" class="glass p-8 rounded-[30px] w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="text-2xl font-bold dark:text-white text-slate-900 flex items-center gap-3"><i class="fa-solid fa-pen-to-square text-cyan-500"></i> Edit Data</h3>
+                <button onclick="document.getElementById('editModal').close()" class="w-10 h-10 rounded-full bg-slate-500/10 hover:bg-red-500 hover:text-white transition flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleEditSubmit(event)" class="space-y-5">
+                <input type="hidden" id="edit-old-nim">
+                <div><label class="text-xs font-bold uppercase ml-2 mb-1 block opacity-60">Nama Lengkap</label><input type="text" id="edit-nama" required class="input-modern w-full p-4 rounded-2xl font-bold"></div>
+                <div><label class="text-xs font-bold uppercase ml-2 mb-1 block opacity-60">NIM (Locked)</label><input type="text" id="edit-nim" readonly class="input-modern w-full p-4 rounded-2xl opacity-60 cursor-not-allowed font-mono"></div>
+                <div><label class="text-xs font-bold uppercase ml-2 mb-1 block opacity-60">Jurusan</label>
+                    <select id="edit-jurusan" class="input-modern w-full p-4 rounded-2xl font-bold dark:text-white text-slate-900"><option>Teknik Informatika</option><option>Sistem Informasi</option><option>Teknik Elektro</option><option>Akuntansi</option></select>
+                </div>
+                <div><label class="text-xs font-bold uppercase ml-2 mb-1 block opacity-60">IPK</label><input type="number" step="0.01" id="edit-ipk" required class="input-modern w-full p-4 rounded-2xl font-bold"></div>
+                <button type="submit" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-bold py-4 rounded-2xl hover:scale-[1.02] transition">SIMPAN PERUBAHAN</button>
+            </form>
+        </dialog>
+
+        <nav class="fixed top-0 w-full z-40 glass px-6 py-4 flex justify-between items-center shadow-lg border-b dark:border-white/5 border-slate-200/50">
+            <div class="flex items-center gap-4 cursor-pointer group">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-800 to-black border border-slate-700 flex items-center justify-center shadow-xl group-hover:rotate-12 transition duration-500">
+                    <i class="fa-solid fa-cube text-2xl text-cyan-400"></i>
+                </div>
+                <div class="hidden md:block">
+                    <h1 class="font-bold text-xl dark:text-white text-slate-900 leading-none">Portal<span class="text-cyan-500">Akademik</span></h1>
+                    <span class="text-[10px] font-bold tracking-[0.2em] dark:text-slate-500 text-slate-400 uppercase">Student Data Center</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-6">
+                <div id="realtime-clock" class="text-right dark:text-white text-slate-900 hidden sm:block"></div>
+                <div class="h-8 w-[1px] bg-slate-500/30 hidden sm:block"></div>
+                <button onclick="toggleTheme()" class="w-10 h-10 rounded-full glass flex items-center justify-center hover-scale"><i class="fa-solid fa-sun block dark:hidden text-yellow-500"></i><i class="fa-solid fa-moon hidden dark:block text-blue-300"></i></button>
+                <div class="hidden md:block text-right"><span class="text-[10px] uppercase font-bold opacity-60">Admin</span><div id="nav-username" class="text-sm font-bold text-cyan-500 capitalize">User</div></div>
+                <button onclick="handleLogout()" class="w-10 h-10 md:w-auto md:px-5 md:py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white transition hover-scale flex items-center justify-center gap-2 font-bold"><i class="fa-solid fa-power-off"></i> <span class="hidden md:block">Logout</span></button>
+            </div>
+        </nav>
+
+        <div class="container mx-auto mt-36 px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="glass p-8 rounded-[30px] flex items-center gap-6 hover-scale group relative overflow-hidden">
+                    <div class="absolute -right-10 -top-10 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl group-hover:bg-blue-500/20 transition"></div>
+                    <div class="w-16 h-16 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-3xl shadow-inner"><i class="fa-solid fa-users"></i></div>
+                    <div><h3 class="text-xs font-bold uppercase opacity-60 tracking-wider">Total Mahasiswa</h3><p id="stat-total" class="text-4xl font-black dark:text-white text-slate-900">0</p></div>
+                </div>
+                <div class="glass p-8 rounded-[30px] flex items-center gap-6 hover-scale group relative overflow-hidden">
+                    <div class="absolute -right-10 -top-10 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition"></div>
+                    <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-3xl shadow-inner"><i class="fa-solid fa-chart-pie"></i></div>
+                    <div><h3 class="text-xs font-bold uppercase opacity-60 tracking-wider">Rata-rata IPK</h3><p id="stat-avg" class="text-4xl font-black dark:text-white text-slate-900">0.00</p></div>
+                </div>
+                <div class="glass p-8 rounded-[30px] flex items-center gap-6 hover-scale group relative overflow-hidden">
+                    <div class="absolute -right-10 -top-10 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/20 transition"></div>
+                    <div class="w-16 h-16 rounded-2xl bg-purple-500/10 text-purple-500 flex items-center justify-center text-3xl shadow-inner"><i class="fa-solid fa-bolt"></i></div>
+                    <div><h3 class="text-xs font-bold uppercase opacity-60 tracking-wider">Kecepatan Sort</h3><p id="stat-time" class="text-2xl font-black dark:text-white text-slate-900 font-mono">--</p></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-4 glass p-8 rounded-[30px] h-fit sticky top-36 border dark:border-white/5 border-slate-200/50">
+                    <div class="flex items-center gap-4 mb-8 pb-6 border-b dark:border-white/10 border-slate-200">
+                        <div class="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center text-xl"><i class="fa-solid fa-plus"></i></div>
+                        <div><h2 class="text-xl font-bold dark:text-white text-slate-900">Input Data</h2><p class="text-xs opacity-60">Tambah mahasiswa baru</p></div>
+                    </div>
+                    <form onsubmit="handleAddStudent(event)" class="space-y-5">
+                        <div class="hover-scale"><input type="text" id="input-nama" placeholder="Nama Lengkap" required class="input-modern w-full p-4 rounded-2xl font-bold"></div>
+                        <div class="hover-scale"><input type="text" id="input-nim" placeholder="NIM (10-15 Angka)" required class="input-modern w-full p-4 rounded-2xl font-mono text-sm font-bold"></div>
+                        <div class="hover-scale">
+                            <select id="input-jurusan" class="input-modern w-full p-4 rounded-2xl cursor-pointer dark:text-white text-slate-900 font-bold">
+                                <option disabled selected>Pilih Jurusan</option><option>Teknik Informatika</option><option>Sistem Informasi</option><option>Teknik Elektro</option><option>Akuntansi</option>
+                            </select>
+                        </div>
+                        <div class="hover-scale"><input type="number" step="0.01" id="input-ipk" placeholder="IPK (0.00 - 4.00)" required class="input-modern w-full p-4 rounded-2xl font-bold"></div>
+                        <button type="submit" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-4 rounded-2xl shadow-lg hover-scale mt-4 tracking-wide">SIMPAN DATA</button>
+                    </form>
+                    
+                    <div class="mt-10 pt-6 border-t dark:border-white/5 border-slate-200">
+                        <div class="grid grid-cols-2 gap-4">
+                            <button onclick="runSort('bubble')" class="hover-scale glass bg-slate-500/5 hover:bg-blue-500/10 dark:text-slate-300 text-slate-600 hover:text-blue-500 text-xs py-4 rounded-2xl font-bold"><i class="fa-solid fa-arrow-down-short-wide text-xl block mb-2"></i> Bubble Sort</button>
+                            <button onclick="runSort('shell')" class="hover-scale glass bg-slate-500/5 hover:bg-purple-500/10 dark:text-slate-300 text-slate-600 hover:text-purple-500 text-xs py-4 rounded-2xl font-bold"><i class="fa-solid fa-arrow-down-wide-short text-xl block mb-2"></i> Shell Sort</button>
+                        </div>
+                        <button onclick="resetDataView()" class="w-full hover-scale block glass bg-slate-500/5 hover:bg-slate-500/20 dark:text-slate-300 text-slate-600 py-3 rounded-2xl text-xs font-bold mt-4"><i class="fa-solid fa-rotate"></i> Reset View</button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8 glass rounded-[30px] overflow-hidden flex flex-col min-h-[700px] border dark:border-white/5 border-slate-200/50">
+                    <div class="p-8 border-b dark:border-white/10 border-slate-200 flex flex-col sm:flex-row gap-6 justify-between items-center dark:bg-slate-900/30 bg-white/30">
+                        <div><h2 class="font-bold dark:text-white text-slate-900 text-xl">Database Mahasiswa</h2><p class="text-xs opacity-60 mt-1">Kelola data akademik real-time</p></div>
+                        <div class="flex w-full sm:w-auto relative hover-scale shadow-sm">
+                            <select id="search-type" class="dark:bg-slate-800 bg-white text-xs dark:text-white text-slate-900 border dark:border-slate-700 border-slate-300 rounded-l-2xl px-4 outline-none font-bold">
+                                <option value="name">Nama (Linear)</option><option value="nim">NIM (Binary)</option>
+                            </select>
+                            <input type="text" id="search-query" placeholder="Cari data..." class="dark:bg-slate-900/50 bg-white border dark:border-slate-700 border-slate-300 px-5 py-3 text-sm dark:text-white text-slate-900 outline-none w-full sm:w-64 focus:border-cyan-500 font-bold">
+                            <button onclick="handleSearch()" class="bg-cyan-600 px-6 py-3 rounded-r-2xl text-white hover:bg-cyan-500 transition"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left text-sm">
+                            <thead class="dark:bg-slate-900/80 bg-slate-100/90 dark:text-slate-400 text-slate-500 text-xs uppercase font-black tracking-wider sticky top-0 backdrop-blur-md z-10">
+                                <tr><th class="px-8 py-6">Mahasiswa</th><th class="px-6 py-6">NIM</th><th class="px-6 py-6 hidden md:table-cell">Jurusan</th><th class="px-6 py-6">IPK</th><th class="px-6 py-6 text-center">Aksi</th></tr>
+                            </thead>
+                            <tbody id="student-table-body" class="divide-y dark:divide-slate-800/50 divide-slate-200">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="text-center mt-24 pt-10 border-t dark:border-white/5 border-slate-200">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                    <div class="text-sm opacity-60 font-medium">&copy; 2024 <span class="font-bold dark:text-white text-slate-900">Portal Akademik v1.0</span>. All rights reserved.</div>
+                    <div class="flex gap-4">
+                        <a href="https://www.instagram.com/hasta_241011400076_unpam/#" target="_blank" class="w-12 h-12 rounded-2xl glass flex items-center justify-center dark:text-slate-400 text-slate-600 transition-all duration-300 hover:scale-110 hover:-translate-y-1 hover:text-pink-500 hover:shadow-[0_0_20px_rgba(236,72,153,0.4)] group"><i class="fa-brands fa-instagram text-2xl group-hover:animate-pulse"></i></a>
+                        <a href="https://linktr.ee/servatius_hasta_kristanto" target="_blank" class="w-12 h-12 rounded-2xl glass flex items-center justify-center dark:text-slate-400 text-slate-600 transition-all duration-300 hover:scale-110 hover:-translate-y-1 hover:text-green-500 hover:shadow-[0_0_20px_rgba(34,197,94,0.4)] group"><i class="fa-solid fa-tree text-xl group-hover:animate-pulse"></i></a>
+                        <a href="https://github.com/Hasta-kun" target="_blank" class="w-12 h-12 rounded-2xl glass flex items-center justify-center dark:text-slate-400 text-slate-600 transition-all duration-300 hover:scale-110 hover:-translate-y-1 dark:hover:text-white hover:text-black hover:shadow-[0_0_20px_rgba(255,255,255,0.4)] group"><i class="fa-brands fa-github text-2xl group-hover:animate-pulse"></i></a>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </section>
+
+    <script>
+        // --- 1. STATE & STORAGE MANAGEMENT ---
+        const DB_KEY = 'portal_students';
+        const USER_KEY = 'portal_users';
+        const SESSION_KEY = 'portal_session';
+
+        // Default Data
+        const defaultUsers = { 'admin': 'admin123' };
+        
+        // Init Storage
+        if (!localStorage.getItem(USER_KEY)) localStorage.setItem(USER_KEY, JSON.stringify(defaultUsers));
+        if (!localStorage.getItem(DB_KEY)) localStorage.setItem(DB_KEY, JSON.stringify([]));
+
+        let students = JSON.parse(localStorage.getItem(DB_KEY));
+        let displayData = [...students]; // Untuk sorting/searching tanpa merusak data asli
+
+        // --- 2. THEME & CLOCK ---
+        function initTheme() {
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                document.body.classList.add('theme-bg-dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.body.classList.add('theme-bg-light');
+            }
+        }
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                document.body.classList.remove('theme-bg-dark');
+                document.body.classList.add('theme-bg-light');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                document.body.classList.add('theme-bg-dark');
+                document.body.classList.remove('theme-bg-light');
+                localStorage.theme = 'dark';
+            }
+        }
+        function updateClock() {
+            const now = new Date();
+            const el = document.getElementById('realtime-clock');
+            if(el) el.innerHTML = `<div class="flex flex-col items-end"><span class="text-[10px] font-bold opacity-60 uppercase tracking-widest">${now.toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long'})}</span><span class="text-xl font-bold font-mono tracking-wider grad-text">${now.toLocaleTimeString('id-ID').replace(/\./g,':')}</span></div>`;
+        }
+        setInterval(updateClock, 1000);
+
+        // --- 3. NAVIGATION & ANIMATION ---
+        window.onload = () => {
+            initTheme(); updateClock();
+            
+            // Landing Page Animation
+            const tl = gsap.timeline({ onComplete: () => {
+                document.getElementById('landing-page').classList.add('hidden');
+                checkSession(); // Pindah ke Auth atau Dashboard
+            }});
+            tl.to('.intro-el', { opacity: 1, y: 0, duration: 1.5, stagger: 0.2, ease: "power3.out" })
+              .to('.intro-el', { opacity: 0, scale: 0.95, duration: 1, stagger: 0.1, delay: 1.5, ease: "power2.in" });
+        };
+
+        function showToast(msg, type='success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const txt = document.getElementById('toast-msg');
+            
+            txt.innerText = msg;
+            icon.className = type === 'error' ? 'fa-solid fa-triangle-exclamation text-red-500' : 'fa-solid fa-circle-check text-cyan-500';
+            toast.className = `fixed top-6 left-6 z-[10000] glass px-6 py-4 rounded-2xl border-l-4 ${type==='error'?'border-red-500':'border-cyan-500'} shadow-2xl flex items-center gap-3 transform transition-all duration-300 translate-y-0`;
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-[-100px]');
+            }, 3000);
+        }
+
+        function checkSession() {
+            const user = localStorage.getItem(SESSION_KEY);
+            if (user) {
+                document.getElementById('auth-page').classList.add('hidden');
+                document.getElementById('dashboard-page').classList.remove('hidden');
+                document.getElementById('nav-username').innerText = user;
+                
+                // Welcome Animation logic (one time per reload)
+                if(!sessionStorage.getItem('welcomeShown')) {
+                    const welcome = document.getElementById('welcome-overlay');
+                    const name = document.getElementById('welcome-username');
+                    name.innerText = user;
+                    welcome.classList.remove('hidden');
+                    
+                    gsap.to('.welcome-el', { opacity: 1, y: 0, duration: 1.5, stagger: 0.3, ease: "power3.out" });
+                    gsap.to(welcome, { opacity: 0, duration: 1, delay: 3, pointerEvents: "none", ease: "power2.inOut", onComplete: () => {
+                        welcome.classList.add('hidden');
+                        sessionStorage.setItem('welcomeShown', 'true');
+                    }});
+                }
+                renderTable();
+            } else {
+                document.getElementById('dashboard-page').classList.add('hidden');
+                document.getElementById('auth-page').classList.remove('hidden');
+            }
+        }
+
+        // --- 4. AUTH LOGIC ---
+        function togglePass(id, btn) {
+            const input = document.getElementById(id);
+            const icon = btn.querySelector('i');
+            if (input.type === "password") { input.type = "text"; icon.className = "fa-regular fa-eye-slash text-lg"; } 
+            else { input.type = "password"; icon.className = "fa-regular fa-eye text-lg"; }
+        }
+
+        function toggleAuthView(view) {
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            
+            if (view === 'register') {
+                gsap.to(loginForm, { opacity: 0, x: -30, duration: 0.3, onComplete: () => {
+                    loginForm.classList.add('hidden');
+                    regForm.classList.remove('hidden');
+                    gsap.fromTo(regForm, {opacity: 0, x: 30}, {opacity: 1, x: 0, duration: 0.4});
+                }});
+            } else {
+                gsap.to(regForm, { opacity: 0, x: -30, duration: 0.3, onComplete: () => {
+                    regForm.classList.add('hidden');
+                    loginForm.classList.remove('hidden');
+                    gsap.fromTo(loginForm, {opacity: 0, x: 30}, {opacity: 1, x: 0, duration: 0.4});
+                }});
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('login-user').value;
+            const p = document.getElementById('login-pass').value;
+            const users = JSON.parse(localStorage.getItem(USER_KEY));
+
+            if (users[u] && users[u] === p) {
+                localStorage.setItem(SESSION_KEY, u);
+                checkSession();
+            } else {
+                showToast('Username atau Password salah!', 'error');
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const u = document.getElementById('reg-user').value;
+            const p = document.getElementById('reg-pass').value;
+            const users = JSON.parse(localStorage.getItem(USER_KEY));
+
+            if (users[u]) {
+                showToast('Username sudah dipakai!', 'error');
+            } else {
+                users[u] = p;
+                localStorage.setItem(USER_KEY, JSON.stringify(users));
+                showToast('Registrasi Berhasil! Silakan Login.');
+                toggleAuthView('login');
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem(SESSION_KEY);
+            sessionStorage.removeItem('welcomeShown');
+            checkSession();
+        }
+
+        // --- 5. CRUD LOGIC ---
+        function saveToDB() {
+            localStorage.setItem(DB_KEY, JSON.stringify(students));
+            displayData = [...students];
+            renderTable();
+        }
+
+        function handleAddStudent(e) {
+            e.preventDefault();
+            const nama = document.getElementById('input-nama').value;
+            const nim = document.getElementById('input-nim').value;
+            const jurusan = document.getElementById('input-jurusan').value;
+            const ipk = parseFloat(document.getElementById('input-ipk').value);
+
+            // Validasi
+            if (!/^\d{10,15}$/.test(nim)) return showToast('NIM harus 10-15 angka!', 'error');
+            if (ipk < 0 || ipk > 4.0) return showToast('IPK tidak valid (0-4.0)!', 'error');
+            if (students.some(s => s.nim === nim)) return showToast('NIM sudah terdaftar!', 'error');
+
+            students.push({ nama, nim, jurusan, ipk });
+            saveToDB();
+            showToast('Data berhasil ditambahkan!');
+            e.target.reset();
+        }
+
+        function handleDelete(nim) {
+            if(!confirm('Yakin hapus data ini?')) return;
+            students = students.filter(s => s.nim !== nim);
+            saveToDB();
+            showToast('Data dihapus!');
+        }
+
+        function openEditModal(nim) {
+            const s = students.find(s => s.nim === nim);
+            if(!s) return;
+            document.getElementById('edit-old-nim').value = s.nim;
+            document.getElementById('edit-nama').value = s.nama;
+            document.getElementById('edit-nim').value = s.nim;
+            document.getElementById('edit-jurusan').value = s.jurusan;
+            document.getElementById('edit-ipk').value = s.ipk;
+            document.getElementById('editModal').showModal();
+        }
+
+        function handleEditSubmit(e) {
+            e.preventDefault();
+            const oldNim = document.getElementById('edit-old-nim').value;
+            const nama = document.getElementById('edit-nama').value;
+            const jurusan = document.getElementById('edit-jurusan').value;
+            const ipk = parseFloat(document.getElementById('edit-ipk').value);
+
+            if (ipk < 0 || ipk > 4.0) return showToast('IPK tidak valid!', 'error');
+
+            const idx = students.findIndex(s => s.nim === oldNim);
+            if (idx !== -1) {
+                students[idx] = { nama, nim: oldNim, jurusan, ipk };
+                saveToDB();
+                showToast('Data diperbarui!');
+                document.getElementById('editModal').close();
+            }
+        }
+
+        // --- 6. ALGORITHMS (Client-Side) ---
+        function runSort(algo) {
+            const start = performance.now();
+            let arr = [...displayData]; // Copy array agar tidak merusak urutan asli database jika perlu
+
+            if (algo === 'bubble') {
+                // Bubble Sort (IPK Descending)
+                let len = arr.length;
+                for (let i = 0; i < len; i++) {
+                    for (let j = 0; j < len - i - 1; j++) {
+                        if (arr[j].ipk < arr[j + 1].ipk) {
+                            let temp = arr[j];
+                            arr[j] = arr[j + 1];
+                            arr[j + 1] = temp;
+                        }
+                    }
+                }
+            } else if (algo === 'shell') {
+                // Shell Sort (IPK Descending)
+                let n = arr.length;
+                for (let gap = Math.floor(n/2); gap > 0; gap = Math.floor(gap/2)) {
+                    for (let i = gap; i < n; i += 1) {
+                        let temp = arr[i];
+                        let j;
+                        for (j = i; j >= gap && arr[j - gap].ipk < temp.ipk; j -= gap) {
+                            arr[j] = arr[j - gap];
+                        }
+                        arr[j] = temp;
+                    }
+                }
+            }
+
+            const end = performance.now();
+            displayData = arr;
+            renderTable();
+            document.getElementById('stat-time').innerText = ((end - start) / 1000).toFixed(5) + 's';
+        }
+
+        function handleSearch() {
+            const type = document.getElementById('search-type').value;
+            const query = document.getElementById('search-query').value.toLowerCase();
+            const start = performance.now();
+
+            if (query === '') {
+                displayData = [...students];
+            } else if (type === 'name') {
+                // Linear Search
+                displayData = students.filter(s => s.nama.toLowerCase().includes(query));
+            } else if (type === 'nim') {
+                // Binary Search (Requires sorted by NIM)
+                // Kita sort dulu data asli berdasarkan NIM untuk binary search
+                let sortedByNim = [...students].sort((a, b) => a.nim.localeCompare(b.nim));
+                let low = 0, high = sortedByNim.length - 1;
+                let found = [];
+                
+                while (low <= high) {
+                    let mid = Math.floor((low + high) / 2);
+                    if (sortedByNim[mid].nim === query) {
+                        found.push(sortedByNim[mid]);
+                        break;
+                    } else if (sortedByNim[mid].nim < query) {
+                        low = mid + 1;
+                    } else {
+                        high = mid - 1;
+                    }
+                }
+                displayData = found;
+            }
+
+            const end = performance.now();
+            renderTable();
+            document.getElementById('stat-time').innerText = ((end - start) / 1000).toFixed(5) + 's';
+        }
+
+        function resetDataView() {
+            displayData = [...students];
+            renderTable();
+            document.getElementById('stat-time').innerText = '--';
+            document.getElementById('search-query').value = '';
+        }
+
+        // --- 7. RENDERING UI ---
+        function renderTable() {
+            const tbody = document.getElementById('student-table-body');
+            tbody.innerHTML = '';
+
+            if (displayData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-40 dark:text-slate-500 text-slate-400 flex flex-col items-center justify-center gap-4"><div class="w-20 h-20 rounded-full bg-slate-500/10 flex items-center justify-center text-3xl"><i class="fa-regular fa-folder-open"></i></div><span class="font-bold">Data tidak ditemukan</span></td></tr>`;
+            } else {
+                displayData.forEach(s => {
+                    let colorClass = s.ipk >= 3.5 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' : 
+                                     s.ipk >= 3.0 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20' : 
+                                     'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20';
+                    
+                    const row = `
+                    <tr class="hover:bg-cyan-500/5 transition group">
+                        <td class="px-8 py-5">
+                            <div class="font-bold dark:text-white text-slate-900 text-base group-hover:text-cyan-500 transition">${s.nama}</div>
+                            <div class="md:hidden text-xs text-slate-500 mt-1 font-bold">${s.jurusan}</div>
+                        </td>
+                        <td class="px-6 py-5 font-mono text-cyan-600 dark:text-cyan-400 font-bold">${s.nim}</td>
+                        <td class="px-6 py-5 dark:text-slate-400 text-slate-600 hidden md:table-cell font-medium">${s.jurusan}</td>
+                        <td class="px-6 py-5"><span class="px-4 py-1.5 rounded-full text-xs font-bold shadow-sm border ${colorClass}">${s.ipk}</span></td>
+                        <td class="px-6 py-5 text-center flex items-center justify-center gap-3">
+                            <button onclick="openEditModal('${s.nim}')" class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 hover:bg-blue-500 hover:text-white transition flex items-center justify-center hover-scale shadow-sm"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button onclick="handleDelete('${s.nim}')" class="w-10 h-10 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition flex items-center justify-center hover-scale shadow-sm"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>`;
+                    tbody.innerHTML += row;
+                });
+            }
+
+            // Update Stats
+            document.getElementById('stat-total').innerText = students.length;
+            const totalIpk = students.reduce((sum, s) => sum + s.ipk, 0);
+            document.getElementById('stat-avg').innerText = students.length ? (totalIpk / students.length).toFixed(2) : '0.00';
+        }
+    </script>
+</body>
+</html>
